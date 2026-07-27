@@ -1,4 +1,4 @@
- d<!DOCTYPE html>
+d<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -987,8 +987,21 @@
 
         // ========================================
         // 🔐 Initialize Client Connection
-     
-import { Client } from "https://cdn.jsdeli
+        // ========================================
+        let isProcessing = false;
+        let client = null;
+
+        // Initialize Gradio client
+        (async () => {
+            try {
+                const { Client } = await import("https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js");
+                client = await Client.connect(window.location.origin);
+                console.log("[✓] Gradio client connected");
+            } catch (err) {
+                console.error("[✗] Failed to connect Gradio client:", err);
+            }
+        })();
+
         const uploadArea = document.getElementById("uploadArea");
         const imageInput = document.getElementById("imageInput");
         const imagePreview = document.getElementById("imagePreview");
