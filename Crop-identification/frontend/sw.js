@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crop-analyzer-v1';
+﻿const CACHE_NAME = 'crop-analyzer-v2';
 const urlsToCache = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ self.addEventListener('activate', event => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
-          return caches.delete(cacheName);
+          return cacheName !== CACHE_NAME ? caches.delete(cacheName) : undefined;
         })
       );
     })

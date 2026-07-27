@@ -1,17 +1,29 @@
-# 🌾 Crop-identification
+﻿# Crop Identification Assistant
 
-## Introduction
+A web application that identifies crop images and provides practical farming guidance using the OpenAI API.
 
-Crop-identification is a web application that empowers users to identify various crops effortlessly using either images or input data. The application features a sleek, modern frontend built with **HTML** and **JavaScript**, and a robust backend developed in **Python**. This tool is ideal for farmers, agronomists, researchers, and anyone interested in crop science and agriculture.
+## Run locally
 
----
+1. Install backend packages:
+   ```powershell
+   cd backend
+   pip install -r requirements.txt
+   ```
+2. Set your API key:
+   ```powershell
+   $env:OPENAI_API_KEY="your-key"
+   ```
+3. Start the app:
+   ```powershell
+   python app.py
+   ```
+4. Open http://localhost:7860.
 
-## ✨ Features
+The Python server supplies both the API and the frontend. Do not put `OPENAI_API_KEY` in browser code or in a Vercel environment exposed to the client.
 
-- 📷 **Image-based Crop Recognition**: Upload crop images to detect and identify plant species.
-- 📝 **Input Data Analysis**: Identify crops by entering descriptive data.
-- ⚡ **Real-Time Results**: Quick and accurate identification powered by AI.
-- 📱 **Progressive Web App (PWA)**: Use seamlessly on mobile and desktop devices.
-- 🔒 **Secure & Private**: Your data is processed securely without being shared.
-- 🌍 **Modern & Responsive UI**: A user-friendly interface that works across devices.
+## Configuration
 
+- `OPENAI_VISION_MODEL` (optional, default: `gpt-4o-mini`)
+- `OPENAI_TEXT_MODEL` (optional, default: `gpt-4o-mini`)
+- `ALLOWED_ORIGINS` (comma-separated origins when hosting the frontend separately)
+- `PORT` (optional, default: `7860`)

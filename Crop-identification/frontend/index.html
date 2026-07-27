@@ -1,4 +1,4 @@
-d<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,6 +8,7 @@ d<!DOCTYPE html>
     <!-- PWA Meta Tags -->
     <meta name="description" content="Identify crops instantly with AI • Get expert farming advice • Real-time crop analysis">
     <meta name="theme-color" content="#1b5e20">
+    <meta name="crop-api-url" content="">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -986,21 +987,20 @@ d<!DOCTYPE html>
         }
 
         // ========================================
-        // 🔐 Initialize Client Connection
+        // API connection and local client state
         // ========================================
         let isProcessing = false;
-        let client = null;
+        let cropContext = "";
+        // Leave this empty when the frontend is served by app.py. For a separate
+        // Vercel deployment, set it to your backend URL (without a trailing slash).
+        const API_BASE_URL = document.querySelector('meta[name="crop-api-url"]')?.content.replace(/\/$/, "") || window.location.origin;
 
-        // Initialize Gradio client
-        (async () => {
-            try {
-                const { Client } = await import("https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js");
-                client = await Client.connect(window.location.origin);
-                console.log("[✓] Gradio client connected");
-            } catch (err) {
-                console.error("[✗] Failed to connect Gradio client:", err);
-            }
-        })();
+        async function apiRequest(path, options) {
+            const response = await fetch(`${API_BASE_URL}${path}`, options);
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.detail || "Request failed. Please try again.");
+            return data;
+        }
 
         const uploadArea = document.getElementById("uploadArea");
         const imageInput = document.getElementById("imageInput");
@@ -1065,13 +1065,16 @@ d<!DOCTYPE html>
             identifyBtn.disabled = true;
 
             try {
-                const result = await client.predict("/identify_crop", { image_file: file });
-                document.getElementById("result").innerText = result.data;
+                const formData = new FormData();
+                formData.append("image", file);
+                const result = await apiRequest("/api/identify", { method: "POST", body: formData });
+                cropContext = result.result;
+                document.getElementById("result").innerText = result.result;
                 document.getElementById("resultSection").classList.add("show");
                 console.log("[✓] Crop identified");
             } catch (error) {
                 console.error("[✗] Error:", error);
-                showError("Failed to identify crop. Please try again.");
+                showError(error.message || "Failed to identify crop. Please try again.");
             } finally {
                 identifyBtn.innerHTML = originalText;
                 identifyBtn.disabled = false;
@@ -1082,7 +1085,7 @@ d<!DOCTYPE html>
         // ========================================
         // 💬 CHATBOT
         // ========================================
-        history = [];
+let chatHistory = [];
         const chatbox = document.getElementById("chatbox");
 
         window.sendMessage = async function () {
@@ -1118,10 +1121,13 @@ d<!DOCTYPE html>
                     chatbox.scrollTop = chatbox.scrollHeight;
                     console.log("[✓] Greeting detected");
                 } else {
-                    // Send to API for crop-related questions
-                    const result = await client.predict("/chat_ui", { message, history });
-                    history = result.data[0];
-                    const reply = history[history.length - 1][1];
+                    // Send the question and the latest crop analysis to the API.
+                    const result = await apiRequest("/api/chat", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message, crop_context: cropContext })
+                    });
+                    const reply = result.reply;
 
                     const botMsg = document.createElement("div");
                     botMsg.className = "chat-message bot-message";
@@ -1142,7 +1148,7 @@ d<!DOCTYPE html>
 
         // ✅ Format bot response for better readability
         function formatBotResponse(text) {
-            let formatted = text;
+            let formatted = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
             // Convert numbered lists (1. 2. 3. etc)
             formatted = formatted.replace(
@@ -1179,7 +1185,7 @@ d<!DOCTYPE html>
         };
 
         window.clearChat = function () {
-            history = [];
+            chatHistory = [];
             chatbox.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💭</div><p>Start a conversation with your farming expert</p></div>';
             chatbox.classList.add("empty-state");
             document.getElementById("message").value = "";
