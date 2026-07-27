@@ -49,7 +49,7 @@ def identify_crop(image_file, crop_state):
 
         image_base64 = base64.b64encode(image_bytes).decode()
 
-        url = "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash-002:generateContent"
+        url = "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent"
 
         headers = {
             "Content-Type": "application/json"
@@ -99,7 +99,7 @@ def ask_chatbot(message, crop_state):
         return "⚠️ Please upload and identify a crop image first."
 
     try:
-        url = "https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent"
+        url = "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent"
 
         headers = {
             "Content-Type": "application/json"
